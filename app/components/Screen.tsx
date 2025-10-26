@@ -15,6 +15,7 @@ import { SystemBars, SystemBarsProps, SystemBarStyle } from "react-native-edge-t
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { useAppTheme } from "@/theme/context"
+import { LinearGradient } from "expo-linear-gradient"
 import { $styles } from "@/theme/styles"
 import { ExtendedEdge, useSafeAreaInsetsStyle } from "@/utils/useSafeAreaInsetsStyle"
 
@@ -255,13 +256,13 @@ export function Screen(props: ScreenProps) {
   const $containerInsets = useSafeAreaInsetsStyle(safeAreaEdges)
 
   return (
-    <View
-      style={[
-        $containerStyle,
-        { backgroundColor: backgroundColor || colors.background },
-        $containerInsets,
-      ]}
-    >
+    <View style={[$containerStyle, $containerInsets]}>
+      <LinearGradient
+        colors={["#F8FAFC", "#DDDDDD"]}
+        start={{ x: 0.1, y: 1 }}
+        end={{ x: 0.9, y: 1 }}
+        style={$gradientBackdrop}
+      />
       <SystemBars
         style={systemBarStyle || (themeContext === "dark" ? "light" : "dark")}
         {...SystemBarsProps}
@@ -287,6 +288,11 @@ const $containerStyle: ViewStyle = {
   flex: 1,
   height: "100%",
   width: "100%",
+}
+
+const $gradientBackdrop: ViewStyle = {
+  ...$containerStyle,
+  position: "absolute",
 }
 
 const $outerStyle: ViewStyle = {

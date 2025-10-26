@@ -123,6 +123,10 @@ const ja: Translations = {
     },
   },
 
+  currencies: {
+    title: "通貨",
+  },
+
   ...demoJa,
 }
 

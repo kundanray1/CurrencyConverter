@@ -123,6 +123,10 @@ const hi: Translations = {
     },
   },
 
+  currencies: {
+    title: "मुद्राएँ",
+  },
+
   ...demoHi,
 }
 

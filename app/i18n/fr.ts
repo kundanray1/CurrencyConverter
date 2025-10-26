@@ -125,6 +125,10 @@ const fr: Translations = {
     },
   },
 
+  currencies: {
+    title: "Devises",
+  },
+
   ...demoFr,
 }
 
