@@ -2,10 +2,6 @@ export interface ConfigBaseProps {
   persistNavigation: "always" | "dev" | "prod" | "never"
   catchErrors: "always" | "dev" | "prod" | "never"
   exitRoutes: string[]
-  openExchangeRatesAppId: string
-  openExchangeRatesBaseUrl: string
-  defaultBaseCurrency: string
-  targetCurrencies: string[]
 }
 
 export type PersistNavigationConfig = ConfigBaseProps["persistNavigation"]
@@ -25,11 +21,6 @@ const BaseConfig: ConfigBaseProps = {
    * is pressed while in that screen. Only affects Android.
    */
   exitRoutes: ["Welcome"],
-  openExchangeRatesAppId:
-    process.env.OPEN_EXCHANGE_RATES_APP_ID || "YOUR_OPEN_EXCHANGE_RATES_APP_ID",
-  openExchangeRatesBaseUrl: "https://openexchangerates.org/api",
-  defaultBaseCurrency: "AUD",
-  targetCurrencies: ["CAD", "EUR", "GBP", "NZD", "USD"],
 }
 
 export default BaseConfig

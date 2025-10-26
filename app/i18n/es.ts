@@ -125,10 +125,6 @@ const es: Translations = {
     },
   },
 
-  currencies: {
-    title: "Monedas",
-  },
-
   ...demoEs,
 }
 

@@ -6,7 +6,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack"
 export type AppStackParamList = {
   Welcome: undefined
   Login: undefined
-  Currencies: { amount?: number } | undefined
+  Currencies: undefined
   // 🔥 Your screens go here
   // IGNITE_GENERATOR_ANCHOR_APP_STACK_PARAM_LIST
 }

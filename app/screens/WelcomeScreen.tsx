@@ -1,113 +1,112 @@
 import { FC } from "react"
-import { View, ViewStyle, TextStyle } from "react-native"
+import { Image, ImageStyle, TextStyle, ViewStyle } from "react-native"
 
 import { Button } from "@/components/Button"
+import { Glass } from "@/components/Glass"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
+import { isRTL } from "@/i18n"
 import type { AppStackScreenProps } from "@/navigators/navigationTypes"
 import { useAppDispatch } from "@/store/hooks"
-import { setAuthToken } from "@/store/slices/authSlice"
+import { logout, setAuthToken } from "@/store/slices/authSlice"
 import { useAppTheme } from "@/theme/context"
+import { $styles } from "@/theme/styles"
 import type { ThemedStyle } from "@/theme/types"
+import { useHeader } from "@/utils/useHeader"
+import { useSafeAreaInsetsStyle } from "@/utils/useSafeAreaInsetsStyle"
+
+const welcomeLogo = require("@assets/images/logo.png")
+const welcomeFace = require("@assets/images/welcome-face.png")
 
 interface WelcomeScreenProps extends AppStackScreenProps<"Welcome"> {}
 
-const highlights = [
-  "Convert AUD into five popular currencies instantly.",
-  "Pick historical dates to see past exchange rates.",
-  "Tap any result to copy the amount for quick sharing.",
-]
+export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_props) {
+  const { themed, theme } = useAppTheme()
 
-export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen() {
-  const { themed } = useAppTheme()
+  // const { navigation } = _props
   const dispatch = useAppDispatch()
 
-  const handleStart = () => {
+  function goNext() {
     dispatch(setAuthToken("authenticated"))
   }
 
+  useHeader(
+    {
+      rightTx: "common:logOut",
+      onRightPress: () => dispatch(logout()),
+    },
+    [dispatch],
+  )
+
+  const $bottomContainerInsets = useSafeAreaInsetsStyle(["bottom"])
+
   return (
-    <Screen
-      preset="fixed"
-      safeAreaEdges={["top"]}
-      contentContainerStyle={themed($container)}
-    >
-      <View style={themed($header)}>
-        <Text preset="heading" text="Currency Companion" style={themed($title)} />
+    <Screen preset="fixed" contentContainerStyle={$styles.flex1}>
+      <Glass style={themed($topContainer)}>
+        <Image style={themed($welcomeLogo)} source={welcomeLogo} resizeMode="contain" />
         <Text
-          text="Effortless AUD conversions with a clean, focused experience."
-          style={themed($subtitle)}
+          testID="welcome-heading"
+          style={themed($welcomeHeading)}
+          tx="welcomeScreen:readyForLaunch"
+          preset="heading"
         />
-      </View>
+        <Text tx="welcomeScreen:exciting" preset="subheading" />
+        <Image
+          style={$welcomeFace}
+          source={welcomeFace}
+          resizeMode="contain"
+          tintColor={theme.colors.palette.neutral900}
+        />
+      </Glass>
 
-      <View style={themed($card)}>
-        <Text text="Here’s what awaits:" preset="bold" style={themed($cardTitle)} />
-        <View style={themed($highlightList)}>
-          {highlights.map((item) => (
-            <Text key={item} text={`• ${item}`} style={themed($highlightItem)} />
-          ))}
-        </View>
-      </View>
+      <Glass style={themed([$bottomContainer, $bottomContainerInsets])}>
+        <Text tx="welcomeScreen:postscript" size="md" />
 
-      <View style={themed($footer)}>
-        <Button text="Start Converting" preset="reversed" onPress={handleStart} />
-        <Text text="v0.1 • Powered by Open Exchange Rates" style={themed($footnote)} />
-      </View>
+        <Button
+          testID="next-screen-button"
+          preset="reversed"
+          tx="welcomeScreen:letsGo"
+          onPress={goNext}
+        />
+      </Glass>
     </Screen>
   )
 }
 
-const $container: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  flex: 1,
+const $topContainer: ThemedStyle<ViewStyle> = ({ spacing }) => ({
+  flexShrink: 1,
+  flexGrow: 1,
+  flexBasis: "57%",
+  justifyContent: "center",
   paddingHorizontal: spacing.lg,
-  paddingVertical: spacing.xl,
-  justifyContent: "space-between",
-  gap: spacing.xl,
 })
 
-const $header: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  gap: spacing.sm,
-})
-
-const $title: ThemedStyle<TextStyle> = ({ typography }) => ({
-  fontFamily: typography.primary.semiBold,
-})
-
-const $subtitle: ThemedStyle<TextStyle> = ({ colors }) => ({
-  color: colors.textDim,
-})
-
-const $card: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
+const $bottomContainer: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
+  flexShrink: 1,
+  flexGrow: 0,
+  flexBasis: "43%",
   backgroundColor: colors.palette.neutral100,
-  borderRadius: spacing.lg,
+  borderTopLeftRadius: 16,
+  borderTopRightRadius: 16,
   paddingHorizontal: spacing.lg,
-  paddingVertical: spacing.lg,
-  gap: spacing.md,
-  shadowColor: colors.palette.neutral900,
-  shadowOpacity: 0.04,
-  shadowRadius: 12,
-  shadowOffset: { width: 0, height: 8 },
-  elevation: 3,
+  justifyContent: "space-around",
 })
 
-const $cardTitle: ThemedStyle<TextStyle> = ({ colors }) => ({
-  color: colors.text,
+const $welcomeLogo: ThemedStyle<ImageStyle> = ({ spacing }) => ({
+  height: 88,
+  width: "100%",
+  marginBottom: spacing.xxl,
 })
 
-const $highlightList: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  gap: spacing.xs,
-})
+const $welcomeFace: ImageStyle = {
+  height: 169,
+  width: 269,
+  position: "absolute",
+  bottom: -47,
+  right: -80,
+  transform: [{ scaleX: isRTL ? -1 : 1 }],
+}
 
-const $highlightItem: ThemedStyle<TextStyle> = ({ colors }) => ({
-  color: colors.textDim,
+const $welcomeHeading: ThemedStyle<TextStyle> = ({ spacing }) => ({
+  marginBottom: spacing.md,
 })
-
-const $footer: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  gap: spacing.sm,
-})
-
-const $footnote: ThemedStyle<TextStyle> = ({ colors }) => ({
-  color: colors.textDim,
-  textAlign: "center",
-})
-

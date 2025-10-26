@@ -119,10 +119,6 @@ const ar: Translations = {
     },
   },
 
-  currencies: {
-    title: "العملات",
-  },
-
   ...demoAr,
 }
 

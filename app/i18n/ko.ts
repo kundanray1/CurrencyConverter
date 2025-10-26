@@ -122,10 +122,6 @@ const ko: Translations = {
     },
   },
 
-  currencies: {
-    title: "통화",
-  },
-
   ...demoKo,
 }
 
