@@ -122,6 +122,10 @@ const en = {
     },
   },
 
+  currencies: {
+    title: "Currencies",
+  },
+
   ...demoEn,
 }
 

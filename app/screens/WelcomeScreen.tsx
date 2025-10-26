@@ -4,10 +4,10 @@ import { Image, ImageStyle, TextStyle, View, ViewStyle } from "react-native"
 import { Button } from "@/components/Button"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
-import { useAppDispatch } from "@/store/hooks"
-import { logout } from "@/store/slices/authSlice"
 import { isRTL } from "@/i18n"
 import type { AppStackScreenProps } from "@/navigators/navigationTypes"
+import { useAppDispatch } from "@/store/hooks"
+import { logout, setAuthToken } from "@/store/slices/authSlice"
 import { useAppTheme } from "@/theme/context"
 import { $styles } from "@/theme/styles"
 import type { ThemedStyle } from "@/theme/types"
@@ -22,11 +22,11 @@ interface WelcomeScreenProps extends AppStackScreenProps<"Welcome"> {}
 export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_props) {
   const { themed, theme } = useAppTheme()
 
-  const { navigation } = _props
+  // const { navigation } = _props
   const dispatch = useAppDispatch()
 
   function goNext() {
-    navigation.navigate("Demo", { screen: "DemoShowroom", params: {} })
+    dispatch(setAuthToken("authenticated"))
   }
 
   useHeader(
@@ -61,7 +61,12 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_pro
       <View style={themed([$bottomContainer, $bottomContainerInsets])}>
         <Text tx="welcomeScreen:postscript" size="md" />
 
-        <Button testID="next-screen-button" preset="reversed" tx="welcomeScreen:letsGo" onPress={goNext} />
+        <Button
+          testID="next-screen-button"
+          preset="reversed"
+          tx="welcomeScreen:letsGo"
+          onPress={goNext}
+        />
       </View>
     </Screen>
   )

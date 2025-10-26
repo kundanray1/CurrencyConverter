@@ -16,17 +16,14 @@ const authSlice = createSlice({
   reducers: {
     setAuthEmail(state, action: PayloadAction<string>) {
       state.authEmail = action.payload
-    }
-    ,
+    },
     setAuthToken(state, action: PayloadAction<string | null | undefined>) {
       state.authToken = action.payload ?? null
-    }
-    ,
+    },
     logout(state) {
       state.authToken = null
       state.authEmail = ""
-    }
-    ,
+    },
   },
 })
 
@@ -44,5 +41,3 @@ export const selectValidationError = (state: { auth: AuthState }) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "must be a valid email address"
   return ""
 }
-
-

@@ -8,11 +8,11 @@ import { NavigationContainer } from "@react-navigation/native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 
 import Config from "@/config"
+import { CurrenciesScreen } from "@/screens/CurrenciesScreen"
+import { ErrorBoundary } from "@/screens/ErrorScreen/ErrorBoundary"
+import { WelcomeScreen } from "@/screens/WelcomeScreen"
 import { useAppSelector } from "@/store/hooks"
 import { selectIsAuthenticated } from "@/store/slices/authSlice"
-import { ErrorBoundary } from "@/screens/ErrorScreen/ErrorBoundary"
-import { LoginScreen } from "@/screens/LoginScreen"
-import { WelcomeScreen } from "@/screens/WelcomeScreen"
 import { useAppTheme } from "@/theme/context"
 
 import type { AppStackParamList, NavigationProps } from "./navigationTypes"
@@ -46,13 +46,14 @@ const AppStack = () => {
       initialRouteName={isAuthenticated ? "Welcome" : "Login"}
     >
       {isAuthenticated ? (
-        <Stack.Screen name="Welcome" component={WelcomeScreen} />
+        <>
+          <Stack.Screen name="Welcome" component={WelcomeScreen} />
+        </>
       ) : (
-        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="Currencies" component={CurrenciesScreen} />
       )}
 
-      {/** 🔥 Your screens go here */}
-      
+
     </Stack.Navigator>
   )
 }
