@@ -4,10 +4,12 @@
  * Generally speaking, it will contain an auth flow (registration, login, forgot password)
  * and a "main" flow which the user will use once logged in.
  */
+import React from "react"
 import { NavigationContainer } from "@react-navigation/native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 
 import Config from "@/config"
+import { ConversionDetailScreen } from "@/screens/ConversionDetailScreen"
 import { CurrenciesScreen } from "@/screens/CurrenciesScreen"
 import { ErrorBoundary } from "@/screens/ErrorScreen/ErrorBoundary"
 import { WelcomeScreen } from "@/screens/WelcomeScreen"
@@ -45,11 +47,12 @@ const AppStack = () => {
       initialRouteName={!isAuthenticated ? "Welcome" : "Currencies"}
     >
       {!isAuthenticated ? (
-        <>
-          <Stack.Screen name="Welcome" component={WelcomeScreen} />
-        </>
+        <Stack.Screen name="Welcome" component={WelcomeScreen} />
       ) : (
-        <Stack.Screen name="Currencies" component={CurrenciesScreen} />
+        <>
+          <Stack.Screen name="Currencies" component={CurrenciesScreen} />
+          <Stack.Screen name="ConversionDetails" component={ConversionDetailScreen} />
+        </>
       )}
     </Stack.Navigator>
   )

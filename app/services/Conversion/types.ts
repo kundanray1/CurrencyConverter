@@ -20,3 +20,29 @@ export interface ConvertResponse {
    */
   rates: Record<string, number>
 }
+
+export interface HistoricalSeriesRequest {
+  baseCurrency: string
+  targetCurrency: string
+  /**
+   * Inclusive ISO date string (yyyy-MM-dd) marking the start of the historical window.
+   */
+  startDate: string
+  /**
+   * Inclusive ISO date string (yyyy-MM-dd) marking the end of the historical window.
+   */
+  endDate: string
+}
+
+export interface HistoricalRatePoint {
+  date: string
+  rate: number
+}
+
+export interface HistoricalSeriesResponse {
+  baseCurrency: string
+  targetCurrency: string
+  startDate: string
+  endDate: string
+  points: HistoricalRatePoint[]
+}

@@ -17,6 +17,7 @@ import DateTimePicker, {
   DateTimePickerAndroid,
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker"
+import { useNavigation } from "@react-navigation/native"
 import { useQuery } from "@tanstack/react-query"
 import { format, isSameDay, startOfDay } from "date-fns"
 
@@ -25,6 +26,8 @@ import { Icon } from "@/components/Icon"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import Config from "@/config"
+import { translate } from "@/i18n/translate"
+import type { AppStackScreenProps } from "@/navigators/navigationTypes"
 import { conversionService } from "@/services/Conversion/ConversionService.api"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import {
@@ -34,7 +37,8 @@ import {
   setPresetAmount,
 } from "@/store/slices/converterSlice"
 import { useAppTheme } from "@/theme/context"
-import type { ThemedStyle } from "@/theme/types"
+import type { ThemedStyle, ThemedFnT } from "@/theme/types"
+import { formatCurrencyValue, parseCurrencyInput, formatRate } from "@/utils/currency"
 
 type CurrencyMeta = { name: string; symbol: string; flag: string }
 
@@ -50,38 +54,22 @@ const currencyCatalog: Record<string, CurrencyMeta> = {
 }
 
 const TARGET_CODES = Config.targetCurrencies ?? ["CAD", "EUR", "GBP", "NZD", "USD"]
+type CurrenciesScreenNavigation = AppStackScreenProps<"Currencies">["navigation"]
 
-const formatCurrencyAmount = (code: string, value?: number) => {
-  if (value === undefined || Number.isNaN(value)) return "—"
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: code,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value)
-  } catch {
-    return value.toFixed(2)
-  }
-}
-const sanitizeAmountInput = (value: string) => {
-  const cleaned = value.replace(/[^0-9.]/g, "")
-  if (cleaned.length === 0) return ""
+const buildConversionAmountScrollStyle = (themed: ThemedFnT, fontSize: number) => [
+  themed($conversionAmountScroll),
+  { maxHeight: fontSize * 1.6, minWidth: 0 } satisfies ViewStyle,
+]
 
-  const [rawInteger, ...decimalParts] = cleaned.split(".")
-  const normalizedInteger = rawInteger.replace(/^0+(?=\d)/, "")
-  const safeInteger =
-    normalizedInteger.length > 0 ? normalizedInteger : rawInteger.length > 0 ? "0" : ""
-
-  const decimals = decimalParts.join("").replace(/\./g, "").slice(0, 6)
-
-  if (decimals.length === 0) return safeInteger || "0"
-  return `${safeInteger || "0"}.${decimals}`
-}
+const buildConversionAmountTextStyle = (themed: ThemedFnT, fontSize: number) => [
+  themed($conversionAmount),
+  { fontSize } satisfies TextStyle,
+]
 
 const today = startOfDay(new Date())
 
 export const CurrenciesScreen: FC = () => {
+  const navigation = useNavigation<CurrenciesScreenNavigation>()
   const { themed, theme } = useAppTheme()
   const dispatch = useAppDispatch()
 
@@ -102,6 +90,8 @@ export const CurrenciesScreen: FC = () => {
   const isTodaySelection = isSameDay(selectedDate, today)
   const queryDate = isTodaySelection ? undefined : dateKey
 
+  const placeholderValue = translate("currencies:inputPlaceholder")
+
   const ratesQuery = useQuery({
     queryKey: ["conversion", baseCurrency, queryDate],
     queryFn: () =>
@@ -120,6 +110,8 @@ export const CurrenciesScreen: FC = () => {
     const parsed = Number.parseFloat(normalized)
     return Number.isFinite(parsed) ? parsed : 0
   }, [amountInput])
+
+  const amountForDetails = amountInput === "" ? undefined : amountValue
 
   const conversions = useMemo(() => {
     if (!ratesQuery.data?.rates) return []
@@ -153,8 +145,24 @@ export const CurrenciesScreen: FC = () => {
     return { lineHeight, minHeight }
   }, [amountDisplay])
 
+  const amountInputFontSize = amountDisplay.fontSize
+  const amountInputLineHeight = amountInputLayout.lineHeight
+  const amountInputMinHeight = amountInputLayout.minHeight
+
+  const amountInputStyle = useMemo(
+    () => [
+      themed($amountInput),
+      {
+        fontSize: amountInputFontSize,
+        lineHeight: amountInputLineHeight,
+        minHeight: amountInputMinHeight,
+      } satisfies TextStyle,
+    ],
+    [themed, amountInputFontSize, amountInputLineHeight, amountInputMinHeight],
+  )
+
   const handleAmountChange = (rawValue: string) => {
-    const sanitized = sanitizeAmountInput(rawValue)
+    const sanitized = parseCurrencyInput(rawValue)
     setAmountInput(sanitized)
     const numeric = Number.parseFloat(sanitized || "0")
     dispatch(setAmountAud(Number.isFinite(numeric) ? numeric : 0))
@@ -226,8 +234,12 @@ export const CurrenciesScreen: FC = () => {
     >
       <View style={themed($headerRow)}>
         <View>
-          <Text preset="heading" text="Convert" style={themed($title)} />
-          <Text text="Live AUD rates at a glance" style={themed($subtitle)} />
+          <Text preset="heading" tx="currencies:heading" style={themed($title)} />
+          <Text
+            tx="currencies:subheading"
+            txOptions={{ currency: baseCurrency }}
+            style={themed($subtitle)}
+          />
         </View>
 
         <Pressable
@@ -260,17 +272,10 @@ export const CurrenciesScreen: FC = () => {
             <TextInput
               value={amountInput}
               onChangeText={handleAmountChange}
-              placeholder="1000"
+              placeholder={placeholderValue}
               keyboardType="default"
               inputMode="decimal"
-              style={[
-                themed($amountInput),
-                {
-                  fontSize: amountDisplay.fontSize,
-                  lineHeight: amountInputLayout.lineHeight,
-                  minHeight: amountInputLayout.minHeight,
-                },
-              ]}
+              style={amountInputStyle}
               multiline
               numberOfLines={5}
               textAlignVertical={amountDisplay.numberOfLines > 1 ? "top" : "center"}
@@ -289,7 +294,12 @@ export const CurrenciesScreen: FC = () => {
           <Text text={dateLabel} size="xs" style={themed($dateHighlightText)} />
         </View>
         {lastUpdated && (
-          <Text text={`Last updated ${lastUpdated}`} size="xs" style={themed($timestamp)} />
+          <Text
+            tx="currencies:lastUpdated"
+            txOptions={{ timestamp: lastUpdated }}
+            size="xs"
+            style={themed($timestamp)}
+          />
         )}
       </View>
 
@@ -299,7 +309,7 @@ export const CurrenciesScreen: FC = () => {
           return (
             <Button
               key={value}
-              text={formatCurrencyAmount(baseCurrency, value)}
+              text={formatCurrencyValue(baseCurrency, value)}
               onPress={() => handlePresetPress(value)}
               style={themed([$chip, isActive && $chipActive])}
               textStyle={themed([$chipText, isActive && $chipTextActive])}
@@ -310,39 +320,34 @@ export const CurrenciesScreen: FC = () => {
 
       {!hasExchangeKey && (
         <View style={themed($messageCard)}>
-          <Text
-            text="Add EXPO_PUBLIC_OPEN_EXCHANGE_RATES_APP_ID to see live conversion data."
-            style={themed($messageText)}
-          />
+          <Text tx="currencies:missingKey" style={themed($messageText)} />
         </View>
       )}
 
       {ratesQuery.isError && hasExchangeKey && (
         <View style={themed($messageCard)}>
-          <Text
-            text="We couldn’t load the latest rates. Check your connection and try again."
-            style={themed($messageText)}
+          <Text tx="currencies:loadError" style={themed($messageText)} />
+          <Button
+            tx="currencies:retry"
+            onPress={() => ratesQuery.refetch()}
+            style={themed($retryButton)}
           />
-          <Button text="Retry" onPress={() => ratesQuery.refetch()} style={themed($retryButton)} />
         </View>
       )}
 
       {ratesQuery.isPending && hasExchangeKey ? (
         <View style={themed($loadingState)}>
           <ActivityIndicator size="large" />
-          <Text text="Fetching the latest exchange rates…" style={themed($messageText)} />
+          <Text tx="currencies:fetching" style={themed($messageText)} />
         </View>
       ) : (
         <View style={themed($conversionList)}>
           {conversions.length === 0 ? (
             <View style={themed($emptyStateCard)}>
-              <Text
-                text="No conversion data available yet. Try entering an amount or refreshing the rates."
-                style={themed($messageText)}
-              />
+              <Text tx="currencies:emptyMessage" style={themed($messageText)} />
               {hasExchangeKey && (
                 <Button
-                  text="Refresh"
+                  tx="currencies:refresh"
                   onPress={() => ratesQuery.refetch()}
                   style={themed($retryButton)}
                 />
@@ -350,7 +355,7 @@ export const CurrenciesScreen: FC = () => {
             </View>
           ) : (
             conversions.map((conversion) => {
-              const formattedAmount = formatCurrencyAmount(
+              const formattedAmount = formatCurrencyValue(
                 conversion.code,
                 conversion.convertedAmount,
               )
@@ -364,10 +369,29 @@ export const CurrenciesScreen: FC = () => {
                       ? 20
                       : 22
 
-              return (
-                <Pressable key={conversion.code} style={themed($conversionRow)}
-                onLongPress={() => handleCopyAmount(conversion.code, formattedAmount)}
+              const convertedValueForDetails =
+                amountForDetails === undefined ? undefined : conversion.convertedAmount
 
+              const copyHintTx =
+                copiedCurrency === conversion.code ? "currencies:copied" : "currencies:copyHint"
+
+              return (
+                <Pressable
+                  key={conversion.code}
+                  style={themed($conversionRow)}
+                  onPress={() =>
+                    navigation.navigate("ConversionDetails", {
+                      baseCurrency,
+                      targetCurrency: conversion.code,
+                      targetName: conversion.name,
+                      targetFlag: conversion.flag,
+                      amount: amountForDetails,
+                      convertedAmount: convertedValueForDetails,
+                      rate: conversion.rate,
+                      snapshotDate: dateKey,
+                    })
+                  }
+                  onLongPress={() => handleCopyAmount(conversion.code, formattedAmount)}
                 >
                   <View style={themed($conversionLeft)}>
                     <Text
@@ -377,13 +401,13 @@ export const CurrenciesScreen: FC = () => {
                     />
                     <Text text={conversion.name} size="xs" style={themed($conversionName)} />
                     <Text
-                        text={copiedCurrency === conversion.code ? "Copied!" : "Long Press to copy"}
-                        size="xxs"
-                        style={themed([
-                          $copyHint,
-                          copiedCurrency === conversion.code && $copyHintActive,
-                        ])}
-                      />
+                      tx={copyHintTx}
+                      size="xxs"
+                      style={themed([
+                        $copyHint,
+                        copiedCurrency === conversion.code && $copyHintActive,
+                      ])}
+                    />
                   </View>
 
                   <View style={themed($conversionValues)}>
@@ -395,28 +419,36 @@ export const CurrenciesScreen: FC = () => {
                         horizontal
                         showsHorizontalScrollIndicator={false}
                         nestedScrollEnabled
-                        style={{ maxHeight: amountFontSize * 1.6, minWidth: 0 }}
+                        style={buildConversionAmountScrollStyle(themed, amountFontSize)}
                         // contentContainerStyle={themed($conversionAmountScroll)}
                       >
                         <Text
                           text={formattedAmount}
                           weight="bold"
                           size="md"
-                          style={[themed($conversionAmount), { fontSize: amountFontSize }]}
+                          style={buildConversionAmountTextStyle(themed, amountFontSize)}
                           numberOfLines={1}
                         />
                       </ScrollView>
-            
                     </Pressable>
-                    <Text
-                      text={
-                        conversion.rate !== undefined
-                          ? `1 ${baseCurrency} = ${conversion.rate.toFixed(4)} ${conversion.code}`
-                          : "Rate unavailable"
-                      }
-                      size="xs"
-                      style={themed($conversionRate)}
-                    />
+                    {conversion.rate !== undefined ? (
+                      <Text
+                        tx="currencies:rateLine"
+                        txOptions={{
+                          base: baseCurrency,
+                          rate: formatRate(conversion.rate),
+                          target: conversion.code,
+                        }}
+                        size="xs"
+                        style={themed($conversionRate)}
+                      />
+                    ) : (
+                      <Text
+                        tx="currencies:rateUnavailable"
+                        size="xs"
+                        style={themed($conversionRate)}
+                      />
+                    )}
                   </View>
                 </Pressable>
               )
@@ -436,7 +468,7 @@ export const CurrenciesScreen: FC = () => {
                 maximumDate={today}
                 onChange={(_, date) => applyDateSelection(date, false)}
               />
-              <Button text="Done" onPress={closeIosPicker} style={themed($modalButton)} />
+              <Button tx="currencies:done" onPress={closeIosPicker} style={themed($modalButton)} />
             </View>
           </View>
         </Modal>
@@ -464,11 +496,6 @@ const $title: ThemedStyle<TextStyle> = () => ({
 
 const $subtitle: ThemedStyle<TextStyle> = ({ colors }) => ({
   color: colors.textDim,
-})
-
-const $logoutButton: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  paddingHorizontal: spacing.md,
-  borderRadius: spacing.lg,
 })
 
 const $conversionCard: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
