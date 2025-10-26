@@ -27,11 +27,7 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen() {
   }
 
   return (
-    <Screen
-      preset="fixed"
-      safeAreaEdges={["top"]}
-      contentContainerStyle={themed($container)}
-    >
+    <Screen preset="fixed" safeAreaEdges={["top"]} contentContainerStyle={themed($container)}>
       <View style={themed($header)}>
         <Text preset="heading" text="Currency Companion" style={themed($title)} />
         <Text
@@ -50,8 +46,8 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen() {
       </View>
 
       <View style={themed($footer)}>
-        <Button text="Start Converting" preset="reversed" onPress={handleStart} />
-        <Text text="v0.1 • Powered by Open Exchange Rates" style={themed($footnote)} />
+        <Button text="Start Converting" preset="filled" onPress={handleStart} />
+        <Text text="v0.1 • Powered by Kundan Ray" style={themed($footnote)} />
       </View>
     </Screen>
   )
@@ -110,4 +106,3 @@ const $footnote: ThemedStyle<TextStyle> = ({ colors }) => ({
   color: colors.textDim,
   textAlign: "center",
 })
-

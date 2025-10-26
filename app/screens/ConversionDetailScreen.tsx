@@ -1,5 +1,5 @@
 import { FC, useMemo } from "react"
-import { ActivityIndicator, Pressable, View, type TextStyle, type ViewStyle } from "react-native"
+import { Pressable, RefreshControl, View, type TextStyle, type ViewStyle } from "react-native"
 import { useQuery } from "@tanstack/react-query"
 import { format, parseISO, subDays } from "date-fns"
 
@@ -79,6 +79,14 @@ export const ConversionDetailScreen: FC<ConversionDetailScreenProps> = ({ naviga
     <Screen
       preset="scroll"
       safeAreaEdges={["top", "bottom"]}
+      ScrollViewProps={{
+        refreshControl: (
+          <RefreshControl
+            refreshing={historicalQuery.isLoading}
+            onRefresh={historicalQuery.refetch}
+          />
+        ),
+      }}
       contentContainerStyle={themed($scrollContent)}
     >
       <View style={themed($headerRow)}>
@@ -148,7 +156,6 @@ export const ConversionDetailScreen: FC<ConversionDetailScreenProps> = ({ naviga
 
       {historicalQuery.isFetching && hasExchangeKey && (
         <View style={themed($refreshRow)}>
-          <ActivityIndicator size="small" />
           <Text tx="currencies:detail.refreshing" size="xs" style={themed($refreshLabel)} />
         </View>
       )}

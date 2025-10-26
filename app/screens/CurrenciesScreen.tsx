@@ -1,9 +1,9 @@
 import { FC, useCallback, useEffect, useMemo, useState } from "react"
 import {
-  ActivityIndicator,
   Modal,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -155,6 +155,7 @@ export const CurrenciesScreen: FC = () => {
       {
         fontSize: amountInputFontSize,
         lineHeight: amountInputLineHeight,
+
         minHeight: amountInputMinHeight,
       } satisfies TextStyle,
     ],
@@ -230,6 +231,11 @@ export const CurrenciesScreen: FC = () => {
     <Screen
       preset="scroll"
       safeAreaEdges={["top"]}
+      ScrollViewProps={{
+        refreshControl: (
+          <RefreshControl refreshing={ratesQuery.isLoading} onRefresh={ratesQuery.refetch} />
+        ),
+      }}
       contentContainerStyle={themed($screenContentContainer)}
     >
       <View style={themed($headerRow)}>
@@ -337,7 +343,6 @@ export const CurrenciesScreen: FC = () => {
 
       {ratesQuery.isPending && hasExchangeKey ? (
         <View style={themed($loadingState)}>
-          <ActivityIndicator size="large" />
           <Text tx="currencies:fetching" style={themed($messageText)} />
         </View>
       ) : (
@@ -529,6 +534,7 @@ const $baseBadge: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
   paddingHorizontal: spacing.sm,
   paddingVertical: spacing.xxs,
   gap: spacing.xxxs,
+  justifyContent: "space-between",
 })
 
 const $baseCode: ThemedStyle<TextStyle> = ({ colors, typography }) => ({
@@ -553,12 +559,13 @@ const $amountInputWrapper: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
   minHeight: 64,
 })
 
-const $amountInput: ThemedStyle<TextStyle> = ({ typography }) => ({
+const $amountInput: ThemedStyle<TextStyle> = ({ typography, colors }) => ({
   flex: 1,
   fontFamily: typography.primary.semiBold,
   fontSize: 24,
   textAlign: "right",
   padding: 0,
+  color: colors.text,
 })
 
 const $calendarButton: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
