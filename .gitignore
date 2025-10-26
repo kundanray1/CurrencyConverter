@@ -68,6 +68,7 @@ bin/Exponent.app
 /android
 /ios
 expo-env.d.ts
+.env*
 
 ## Secrets
 npm-debug.*

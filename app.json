@@ -60,6 +60,8 @@
     "tsconfigPaths": true
   },
   "extra": {
-    
+    "eas": {
+      "projectId": "522a7ce2-cadb-4d80-87a3-32d5aaf9f8ae"
+    }
   }
 }
