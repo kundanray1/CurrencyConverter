@@ -14,6 +14,7 @@ import { $styles } from "@/theme/styles"
 import type { ThemedStyle, ThemedStyleArray } from "@/theme/types"
 
 import { Text, TextProps } from "./Text"
+import { Glass } from "./Glass"
 
 type Presets = "default" | "reversed"
 
@@ -207,9 +208,10 @@ export function Card(props: CardProps) {
       accessibilityRole={isPressable ? "button" : undefined}
       {...WrapperProps}
     >
-      {LeftComponent}
+      <Glass style={{ flex: 1 }}>
+        {LeftComponent}
 
-      <View style={$alignmentWrapperStyle}>
+        <View style={$alignmentWrapperStyle}>
         <HeaderContentWrapper>
           {HeadingComponent ||
             (isHeadingPresent && (
@@ -248,9 +250,10 @@ export function Card(props: CardProps) {
               style={$footerStyle}
             />
           ))}
-      </View>
+        </View>
 
-      {RightComponent}
+        {RightComponent}
+      </Glass>
     </Wrapper>
   )
 }

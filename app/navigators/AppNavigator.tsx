@@ -29,7 +29,6 @@ const Stack = createNativeStackNavigator<AppStackParamList>()
 
 const AppStack = () => {
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
-
   const {
     theme: { colors },
   } = useAppTheme()
@@ -43,17 +42,15 @@ const AppStack = () => {
           backgroundColor: colors.background,
         },
       }}
-      initialRouteName={isAuthenticated ? "Welcome" : "Login"}
+      initialRouteName={!isAuthenticated ? "Welcome" : "Currencies"}
     >
-      {isAuthenticated ? (
+      {!isAuthenticated ? (
         <>
           <Stack.Screen name="Welcome" component={WelcomeScreen} />
         </>
       ) : (
         <Stack.Screen name="Currencies" component={CurrenciesScreen} />
       )}
-
-
     </Stack.Navigator>
   )
 }

@@ -6,5 +6,5 @@
  * https://reactnative.dev/docs/security#storing-sensitive-info
  */
 export default {
-  API_URL: process.env.API_BASE_URL ?? "",
+  API_URL: (process.env.API_BASE_URL as string) ?? "",
 }

@@ -225,7 +225,10 @@ const $viewPresets: Record<Presets, ThemedStyleArray<ViewStyle>> = {
   reversed: [
     $styles.row,
     $baseViewStyle,
-    ({ colors }) => ({ backgroundColor: colors.palette.neutral800 }),
+    ({ colors }) => ({
+      backgroundColor: colors.palette.neutral800 + "CC",
+      borderWidth: 0,
+    }),
   ],
 }
 

@@ -1,7 +1,8 @@
 import { FC } from "react"
-import { Image, ImageStyle, TextStyle, View, ViewStyle } from "react-native"
+import { Image, ImageStyle, TextStyle, ViewStyle } from "react-native"
 
 import { Button } from "@/components/Button"
+import { Glass } from "@/components/Glass"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { isRTL } from "@/i18n"
@@ -41,7 +42,7 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_pro
 
   return (
     <Screen preset="fixed" contentContainerStyle={$styles.flex1}>
-      <View style={themed($topContainer)}>
+      <Glass style={themed($topContainer)}>
         <Image style={themed($welcomeLogo)} source={welcomeLogo} resizeMode="contain" />
         <Text
           testID="welcome-heading"
@@ -56,9 +57,9 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_pro
           resizeMode="contain"
           tintColor={theme.colors.palette.neutral900}
         />
-      </View>
+      </Glass>
 
-      <View style={themed([$bottomContainer, $bottomContainerInsets])}>
+      <Glass style={themed([$bottomContainer, $bottomContainerInsets])}>
         <Text tx="welcomeScreen:postscript" size="md" />
 
         <Button
@@ -67,7 +68,7 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_pro
           tx="welcomeScreen:letsGo"
           onPress={goNext}
         />
-      </View>
+      </Glass>
     </Screen>
   )
 }
