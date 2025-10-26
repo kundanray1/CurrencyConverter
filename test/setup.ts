@@ -1,3 +1,4 @@
+import React from "react"
 // we always make sure 'react-native' gets included first
 // eslint-disable-next-line no-restricted-imports
 import * as ReactNative from "react-native"
@@ -50,6 +51,24 @@ jest.mock("../app/i18n/index.ts", () => ({
     numberToCurrency: jest.fn(),
   },
 }))
+
+jest.mock("react-native-keyboard-controller", () => ({
+  KeyboardAwareScrollView: ({ children }: { children: React.ReactNode }) => children,
+}))
+
+jest.mock("expo-linear-gradient", () => ({
+  LinearGradient: ({ children }: { children: React.ReactNode }) => children,
+}))
+
+
+
+jest.mock("react-native-safe-area-context", () => {
+  const React = require("react")
+  return {
+    SafeAreaProvider: ({ children }) => React.createElement(React.Fragment, null, children),
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  }
+})
 
 declare const tron // eslint-disable-line @typescript-eslint/no-unused-vars
 
