@@ -41,34 +41,28 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_pro
   const $bottomContainerInsets = useSafeAreaInsetsStyle(["bottom"])
 
   return (
-    <Screen preset="fixed" contentContainerStyle={$styles.flex1}>
-      <Glass style={themed($topContainer)}>
-        <Image style={themed($welcomeLogo)} source={welcomeLogo} resizeMode="contain" />
+    <Screen preset="fixed" safeAreaEdges={["top"]} contentContainerStyle={themed($container)}>
+      <View style={themed($header)}>
+        <Text preset="heading" text="Currency Companion" style={themed($title)} />
         <Text
-          testID="welcome-heading"
-          style={themed($welcomeHeading)}
-          tx="welcomeScreen:readyForLaunch"
-          preset="heading"
+          text="Effortless AUD conversions with a clean, focused experience."
+          style={themed($subtitle)}
         />
-        <Text tx="welcomeScreen:exciting" preset="subheading" />
-        <Image
-          style={$welcomeFace}
-          source={welcomeFace}
-          resizeMode="contain"
-          tintColor={theme.colors.palette.neutral900}
-        />
-      </Glass>
+      </View>
 
-      <Glass style={themed([$bottomContainer, $bottomContainerInsets])}>
-        <Text tx="welcomeScreen:postscript" size="md" />
+      <View style={themed($card)}>
+        <Text text="Here’s what awaits:" preset="bold" style={themed($cardTitle)} />
+        <View style={themed($highlightList)}>
+          {highlights.map((item) => (
+            <Text key={item} text={`• ${item}`} style={themed($highlightItem)} />
+          ))}
+        </View>
+      </View>
 
-        <Button
-          testID="next-screen-button"
-          preset="reversed"
-          tx="welcomeScreen:letsGo"
-          onPress={goNext}
-        />
-      </Glass>
+      <View style={themed($footer)}>
+        <Button text="Start Converting" preset="filled" onPress={handleStart} />
+        <Text text="v0.1 • Powered by Kundan Ray" style={themed($footnote)} />
+      </View>
     </Screen>
   )
 }
@@ -89,24 +83,32 @@ const $bottomContainer: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
   borderTopLeftRadius: 16,
   borderTopRightRadius: 16,
   paddingHorizontal: spacing.lg,
-  justifyContent: "space-around",
+  paddingVertical: spacing.lg,
+  gap: spacing.md,
+  shadowColor: colors.palette.neutral900,
+  shadowOpacity: 0.04,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 8 },
+  elevation: 3,
 })
 
-const $welcomeLogo: ThemedStyle<ImageStyle> = ({ spacing }) => ({
-  height: 88,
-  width: "100%",
-  marginBottom: spacing.xxl,
+const $cardTitle: ThemedStyle<TextStyle> = ({ colors }) => ({
+  color: colors.text,
 })
 
-const $welcomeFace: ImageStyle = {
-  height: 169,
-  width: 269,
-  position: "absolute",
-  bottom: -47,
-  right: -80,
-  transform: [{ scaleX: isRTL ? -1 : 1 }],
-}
+const $highlightList: ThemedStyle<ViewStyle> = ({ spacing }) => ({
+  gap: spacing.xs,
+})
 
-const $welcomeHeading: ThemedStyle<TextStyle> = ({ spacing }) => ({
-  marginBottom: spacing.md,
+const $highlightItem: ThemedStyle<TextStyle> = ({ colors }) => ({
+  color: colors.textDim,
+})
+
+const $footer: ThemedStyle<ViewStyle> = ({ spacing }) => ({
+  gap: spacing.sm,
+})
+
+const $footnote: ThemedStyle<TextStyle> = ({ colors }) => ({
+  color: colors.textDim,
+  textAlign: "center",
 })

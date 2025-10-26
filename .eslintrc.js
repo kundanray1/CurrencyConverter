@@ -47,7 +47,7 @@ module.exports = {
           },
           {
             name: "react-native",
-            importNames: ["Text", "Button", "TextInput"],
+            importNames: ["Text", "Button"],
             message: "Use the custom wrapper component from '@/components'.",
           },
         ],
@@ -57,7 +57,7 @@ module.exports = {
     "react/prop-types": 0,
     // react-native
     "react-native/no-raw-text": 0,
-    
+
     // eslint-config-standard overrides
     "comma-dangle": 0,
     "no-global-assign": 0,

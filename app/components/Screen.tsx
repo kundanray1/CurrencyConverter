@@ -253,15 +253,26 @@ export function Screen(props: ScreenProps) {
   } = props
 
   const $containerInsets = useSafeAreaInsetsStyle(safeAreaEdges)
+  const background = backgroundColor ?? colors.background
+  const gradientColors: [string, string] = [background, background]
+
+  const backgroundStyle: StyleProp<ViewStyle> = props.style
+    ? [{ backgroundColor: background }, props.style]
+    : { backgroundColor: background }
+
+  const adjustedProps = {
+    ...props,
+    style: backgroundStyle,
+  } as ScreenProps
 
   return (
-    <View
-      style={[
-        $containerStyle,
-        { backgroundColor: backgroundColor || colors.background },
-        $containerInsets,
-      ]}
-    >
+    <View style={[$containerStyle, { backgroundColor: background }, $containerInsets]}>
+      <LinearGradient
+        colors={gradientColors}
+        start={{ x: 0.1, y: 1 }}
+        end={{ x: 0.9, y: 1 }}
+        style={$gradientBackdrop}
+      />
       <SystemBars
         style={systemBarStyle || (themeContext === "dark" ? "light" : "dark")}
         {...SystemBarsProps}
@@ -271,12 +282,12 @@ export function Screen(props: ScreenProps) {
         behavior={isIos ? "padding" : "height"}
         keyboardVerticalOffset={keyboardOffset}
         {...KeyboardAvoidingViewProps}
-        style={[$styles.flex1, KeyboardAvoidingViewProps?.style]}
+        style={[$styles.flex1, { backgroundColor: background }, KeyboardAvoidingViewProps?.style]}
       >
         {isNonScrolling(props.preset) ? (
-          <ScreenWithoutScrolling {...props} />
+          <ScreenWithoutScrolling {...adjustedProps} />
         ) : (
-          <ScreenWithScrolling {...props} />
+          <ScreenWithScrolling {...adjustedProps} />
         )}
       </KeyboardAvoidingView>
     </View>
